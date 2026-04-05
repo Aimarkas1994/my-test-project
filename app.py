@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from http import HTTPStatus
 from pathlib import Path
 
@@ -37,6 +38,69 @@ def create_app(database_uri: str | None = None) -> Flask:
         response = jsonify({"error": message})
         response.status_code = status
         return response
+
+    @app.get("/")
+    def index():
+        return """
+        <!DOCTYPE html>
+        <html lang=\"en\">
+          <head>
+            <meta charset=\"UTF-8\" />
+            <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
+            <title>Flask Users API</title>
+            <style>
+              body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+                color: #e2e8f0;
+                font-family: Inter, Arial, sans-serif;
+              }
+              .card {
+                max-width: 760px;
+                margin: 24px;
+                padding: 32px;
+                border-radius: 20px;
+                background: rgba(15, 23, 42, 0.95);
+                border: 1px solid rgba(148, 163, 184, 0.2);
+                box-shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
+              }
+              h1 {
+                margin-top: 0;
+                font-size: 2rem;
+              }
+              p, li {
+                line-height: 1.65;
+                color: #cbd5e1;
+              }
+              code {
+                color: #7dd3fc;
+              }
+              a {
+                color: #38bdf8;
+              }
+            </style>
+          </head>
+          <body>
+            <main class=\"card\">
+              <h1>Flask Users API is running</h1>
+              <p>
+                This app is backed by SQLite and exposes two main endpoints:
+              </p>
+              <ul>
+                <li><code>GET /users</code> - list users</li>
+                <li><code>POST /users</code> - create a user</li>
+              </ul>
+              <p>
+                Example create request:
+                <code>curl -X POST http://HOST/users -H 'Content-Type: application/json' -d '{\"name\":\"Alice\",\"email\":\"alice@example.com\"}'</code>
+              </p>
+            </main>
+          </body>
+        </html>
+        """
 
     @app.get("/users")
     def get_users():
@@ -87,4 +151,6 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.getenv("PORT", "5000"))
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=port, debug=debug)

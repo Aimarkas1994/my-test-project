@@ -2,3 +2,11 @@
 __pycache__/
 *.pyc
 instance/
+.terraform/
+terraform.tfvars
+*.auto.tfvars
+terraform.tfstate
+terraform.tfstate.*
+*.tfplan
+crash.log
+.omx/

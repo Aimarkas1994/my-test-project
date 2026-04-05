@@ -1,0 +1,38 @@
+#!/bin/bash
+set -euxo pipefail
+
+dnf update -y
+dnf install -y git python3
+
+if [ -d "${app_clone_path}/.git" ]; then
+  git -C ${app_clone_path} pull --ff-only
+else
+  rm -rf ${app_clone_path}
+  git clone ${app_repo_url} ${app_clone_path}
+fi
+
+python3 -m venv ${app_clone_path}/.venv
+${app_clone_path}/.venv/bin/python -m pip install --upgrade pip
+${app_clone_path}/.venv/bin/pip install -r ${app_clone_path}/requirements.txt
+
+cat > /etc/systemd/system/${app_service_name}.service <<SERVICE
+[Unit]
+Description=${project_name} Flask Users API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=${app_clone_path}
+Environment=PORT=80
+Environment=FLASK_DEBUG=0
+ExecStart=${app_clone_path}/.venv/bin/python ${app_clone_path}/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+systemctl daemon-reload
+systemctl enable ${app_service_name}
+systemctl restart ${app_service_name}

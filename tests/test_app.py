@@ -10,6 +10,13 @@ class UsersApiTestCase(unittest.TestCase):
         self.client = self.app.test_client()
         reset_database(self.app)
 
+    def test_root_route_returns_api_landing_page(self) -> None:
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Flask Users API is running", response.data)
+        self.assertIn(b"GET /users", response.data)
+
     def test_get_users_returns_empty_list_initially(self) -> None:
         response = self.client.get("/users")
 
