@@ -301,7 +301,17 @@ That keeps the example simple while also matching the current Python requirement
 
 ## Destroy everything later
 
-When you are done:
+Before you destroy the environment, use this quick checklist:
+
+### Terraform destroy safety checklist
+
+- make sure you no longer need the EC2 instance or the SQLite data on it
+- make sure no one is actively using the app URL
+- save any values you still want from `terraform output`
+- confirm you are in the correct AWS account and region
+- remember that `terraform destroy` removes the infrastructure managed by these Terraform files
+
+When you are ready:
 
 ```bash
 terraform destroy
